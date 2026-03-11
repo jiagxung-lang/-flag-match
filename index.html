@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>国旗消消乐 - Flag Match</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Google AdSense 预留 -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+</head>
+<body>
+    <div id="game-container">
+        <!-- 顶部信息栏 -->
+        <header class="top-bar">
+            <div class="level-info">
+                <span class="label">关卡</span>
+                <span id="level-display">1</span>
+            </div>
+            <div class="score-info">
+                <span class="label">分数</span>
+                <span id="score-display">0</span>
+            </div>
+            <div class="target-info">
+                <span class="label">目标</span>
+                <span id="target-display">1000</span>
+            </div>
+            <div class="moves-info">
+                <span class="label">步数</span>
+                <span id="moves-display">20</span>
+            </div>
+        </header>
+
+        <!-- 顶部广告位 -->
+        <div class="ad-banner top">
+            <div class="ad-placeholder">
+                <span>📢 广告位</span>
+                <small>观看广告获得免费道具！</small>
+            </div>
+        </div>
+
+        <!-- 游戏主区域 -->
+        <main class="game-area">
+            <div id="grid-container">
+                <!-- 游戏格子由 JS 生成 -->
+            </div>
+        </main>
+
+        <!-- 道具栏 -->
+        <div class="power-ups">
+            <button class="power-up" id="hammer" data-cost="100">
+                <span class="icon">🔨</span>
+                <span class="count" id="hammer-count">3</span>
+                <span class="tooltip">锤子 - 消除单个</span>
+            </button>
+            <button class="power-up" id="bomb" data-cost="200">
+                <span class="icon">💣</span>
+                <span class="count" id="bomb-count">2</span>
+                <span class="tooltip">炸弹 - 消除3x3</span>
+            </button>
+            <button class="power-up" id="refresh" data-cost="150">
+                <span class="icon">🔄</span>
+                <span class="count" id="refresh-count">1</span>
+                <span class="tooltip">刷新 - 重置棋盘</span>
+            </button>
+            <button class="power-up" id="add-moves" data-cost="50">
+                <span class="icon">➕</span>
+                <span class="count">广告</span>
+                <span class="tooltip">观看广告 +5步</span>
+            </button>
+        </div>
+
+        <!-- 底部广告位 -->
+        <div class="ad-banner bottom">
+            <div class="ad-placeholder">
+                <span>📢 广告位</span>
+            </div>
+        </div>
+
+        <!-- 金币/钻石显示 -->
+        <div class="currency-bar">
+            <div class="currency">
+                <span class="icon">🪙</span>
+                <span id="coins">500</span>
+            </div>
+            <div class="currency">
+                <span class="icon">💎</span>
+                <span id="gems">10</span>
+            </div>
+            <button id="shop-btn" class="shop-button">🛒 商店</button>
+        </div>
+    </div>
+
+    <!-- 开始界面 -->
+    <div id="start-screen" class="modal active">
+        <div class="modal-content">
+            <h1>🌍 国旗消消乐</h1>
+            <p class="subtitle">Flag Match Puzzle</p>
+            <div class="flag-preview">
+                <span>🇨🇳</span><span>🇺🇸</span><span>🇯🇵</span><span>🇬🇧</span><span>🇫🇷</span><span>🇩🇪</span>
+            </div>
+            <p class="description">交换相邻国旗，三个以上相同即可消除！</p>
+            <button id="start-btn" class="btn-primary">开始游戏</button>
+            <button id="shop-btn-start" class="btn-secondary">进入商店</button>
+        </div>
+    </div>
+
+    <!-- 关卡完成界面 -->
+    <div id="level-complete" class="modal">
+        <div class="modal-content">
+            <h2>🎉 关卡完成！</h2>
+            <div class="stars">
+                <span class="star" id="star1">⭐</span>
+                <span class="star" id="star2">⭐</span>
+                <span class="star" id="star3">⭐</span>
+            </div>
+            <p>得分: <span id="level-score">0</span></p>
+            <p>获得金币: <span id="level-coins">0</span></p>
+            <button id="next-level-btn" class="btn-primary">下一关</button>
+            <button id="ad-double-btn" class="btn-ad">📺 观看广告 双倍奖励</button>
+        </div>
+    </div>
+
+    <!-- 游戏结束界面 -->
+    <div id="game-over" class="modal">
+        <div class="modal-content">
+            <h2>😢 游戏结束</h2>
+            <p>步数用完了！</p>
+            <p>最终得分: <span id="final-score">0</span></p>
+            <button id="retry-btn" class="btn-primary">重试</button>
+            <button id="ad-continue-btn" class="btn-ad">📺 观看广告 +5步</button>
+        </div>
+    </div>
+
+    <!-- 商店界面 -->
+    <div id="shop-modal" class="modal">
+        <div class="modal-content shop-content">
+            <h2>🛒 道具商店</h2>
+            <div class="shop-items">
+                <div class="shop-item">
+                    <span class="item-icon">🔨</span>
+                    <span class="item-name">锤子 x3</span>
+                    <button class="buy-btn" data-item="hammer" data-cost="100">
+                        🪙 100
+                    </button>
+                </div>
+                <div class="shop-item">
+                    <span class="item-icon">💣</span>
+                    <span class="item-name">炸弹 x2</span>
+                    <button class="buy-btn" data-item="bomb" data-cost="200">
+                        🪙 200
+                    </button>
+                </div>
+                <div class="shop-item">
+                    <span class="item-icon">🔄</span>
+                    <span class="item-name">刷新 x2</span>
+                    <button class="buy-btn" data-item="refresh" data-cost="150">
+                        🪙 150
+                    </button>
+                </div>
+                <div class="shop-item gem-item">
+                    <span class="item-icon">💎</span>
+                    <span class="item-name">钻石 x50</span>
+                    <button class="buy-btn gem-buy" data-item="gems" data-cost="0">
+                        💰 充值
+                    </button>
+                </div>
+            </div>
+            <button id="close-shop" class="btn-secondary">关闭</button>
+        </div>
+    </div>
+
+    <!-- 广告弹窗 -->
+    <div id="ad-modal" class="modal">
+        <div class="modal-content">
+            <h3>📺 广告播放中...</h3>
+            <div class="ad-timer">
+                <span id="ad-countdown">5</span> 秒
+            </div>
+            <p>请稍候，即将获得奖励！</p>
+        </div>
+    </div>
+
+    <script src="js/game.js"></script>
+</body>
+</html>
